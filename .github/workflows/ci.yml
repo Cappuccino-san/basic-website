@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: HTML, CSS & JS Validation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Validate HTML structure
+        run: npx --yes html-validate index.html
+
+      - name: Check inline JavaScript syntax
+        run: |
+          node -e '
+            const fs = require("fs");
+            const vm = require("vm");
+            const html = fs.readFileSync("index.html", "utf8");
+            const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)]
+              .map(m => m[1].trim())
+              .filter(Boolean);
+            for (const [i, code] of scripts.entries()) {
+              new vm.Script(code, { filename: `inline-script-${i + 1}.js` });
+            }
+            console.log(`Validated ${scripts.length} inline script(s).`);
+          '
+
+      - name: Check for Git LFS pointer files
+        run: |
+          if [ -f .gitattributes ] && grep -q "filter=lfs" .gitattributes; then
+            git lfs fsck --pointers
+          else
+            echo "No Git LFS rules configured."
+          fi

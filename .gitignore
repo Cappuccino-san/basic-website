@@ -1,0 +1,29 @@
+# Environment & Secrets
+.env
+.env.*
+*.pem
+*.key
+*.p12
+secrets.*
+credentials.*
+
+# Dependencies & Build Artifacts
+node_modules/
+dist/
+build/
+out/
+*.log
+*.tmp
+*.bak
+
+# IDE & Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS Files
+.DS_Store
+Thumbs.db
+desktop.ini
